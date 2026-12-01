@@ -1,0 +1,147 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#6e1423">
+
+    <title>Wordsearch | ScattoHQ</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <a href="../index.html" class="logo">
+            ScattoHQ<span>.</span>
+        </a>
+
+        <a href="../index.html" class="back-link">
+            ← Back to ScattoHQ
+        </a>
+    </header>
+
+    <main>
+
+        <section class="intro">
+            <p class="eyebrow">SCATTOHQ GAMES</p>
+            <h1>Word<span>search.</span></h1>
+            <p>Find the hidden words. Take your time.</p>
+        </section>
+
+        <section class="game">
+
+            <!-- GAME SETTINGS -->
+            <div class="toolbar">
+
+                <div>
+                    <label for="difficulty">DIFFICULTY</label>
+
+                    <select id="difficulty">
+                        <option value="easy">Easy</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="hard">Hard</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="category">CATEGORY</label>
+
+                    <select id="category">
+                        <option value="mixed">Mixed</option>
+                        <option value="countries">Countries</option>
+                        <option value="food">Food</option>
+                        <option value="christmas">Christmas</option>
+                        <option value="halloween">Halloween</option>
+                        <option value="easter">Easter</option>
+                        <option value="animals">Animals</option>
+                        <option value="nature">Nature</option>
+                        <option value="sport">Sport</option>
+                        <option value="gaming">Gaming</option>
+                        <option value="music">Music</option>
+                        <option value="science">Science</option>
+                        <option value="geography">Geography</option>
+                    </select>
+                </div>
+
+                <button
+                    id="assist"
+                    class="assist-button"
+                    aria-pressed="false"
+                    type="button">
+                    ✦ Assist: Off
+                </button>
+
+                <button
+                    id="new-game"
+                    class="new-button"
+                    type="button">
+                    New puzzle ↻
+                </button>
+
+            </div>
+
+            <!-- GAME INFORMATION -->
+            <div class="game-info">
+
+                <div>
+                    <h2>Find the words</h2>
+                    <p id="progress">0 of 6 words found</p>
+                </div>
+
+                <div class="game-stats">
+
+                    <div class="stat">
+                        <span>TIME</span>
+                        <strong id="timer">00:00</strong>
+                    </div>
+
+                    <div class="stat">
+                        <span>PERSONAL BEST</span>
+                        <strong id="best-time">--:--</strong>
+                    </div>
+
+                    <div class="counter" id="counter">
+                        0 / 6
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- WORDSEARCH GRID -->
+            <div id="grid" class="grid"></div>
+
+            <!-- WORD LIST -->
+            <div class="words-section">
+
+                <div class="words-heading">
+                    <h3>Words to find</h3>
+                    <span>Cross them off as you go</span>
+                </div>
+
+                <div id="word-list" class="word-list"></div>
+
+            </div>
+
+            <!-- START / STOP BUTTON IS ADDED BY JAVASCRIPT -->
+
+            <p id="message" aria-live="polite">
+                Press Start when you're ready!
+            </p>
+
+        </section>
+
+        <footer>
+            <span>SCATTOHQ</span>
+            <span>Made for curious minds.</span>
+        </footer>
+
+    </main>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
