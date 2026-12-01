@@ -1,665 +1,573 @@
 
-const gridElement = document.getElementById("grid");
-const wordListElement = document.getElementById("word-list");
-const difficulty = document.getElementById("difficulty");
-const category = document.getElementById("category");
-const assistToggle = document.getElementById("assist");
-const newPuzzleBtn = document.getElementById("new-game");
-const timerDisplay = document.getElementById("timer");
-const bestDisplay = document.getElementById("best-time");
-const progressDisplay = document.getElementById("progress");
-const counterDisplay = document.getElementById("counter");
-const messageDisplay = document.getElementById("message");
-
-// Create Start / Stop button
-const startBtn = document.createElement("button");
-startBtn.id = "start-btn";
-startBtn.className = "new-button";
-startBtn.textContent = "Start";
-newPuzzleBtn.before(startBtn);
-
-// WORD BANKS
-const wordBanks = {
-    countries: [
-        "ARGENTINA", "AUSTRALIA", "AUSTRIA", "BELGIUM",
-        "BRAZIL", "CANADA", "CHILE", "CHINA", "CROATIA",
-        "DENMARK", "EGYPT", "FINLAND", "FRANCE", "GERMANY",
-        "GREECE", "ICELAND", "INDIA", "IRELAND", "ITALY",
-        "JAPAN", "KENYA", "MEXICO", "MOROCCO", "NEPAL",
-        "NORWAY", "PAKISTAN", "POLAND", "PORTUGAL", "SPAIN",
-        "SWEDEN", "THAILAND", "TURKEY", "UKRAINE", "URUGUAY"
-    ],
-
-    food: [
-        "APPLE", "BANANA", "ORANGE", "GRAPE", "CHERRY",
-        "PEACH", "MANGO", "PAPAYA", "LEMON", "MELON",
-        "PIZZA", "BURGER", "PASTA", "NOODLE", "CHEESE",
-        "BREAD", "COOKIE", "BISCUIT", "PANCAKE", "WAFFLE",
-        "CARROT", "POTATO", "TOMATO", "ONION", "PEPPER",
-        "SUSHI", "TACO", "BURRITO", "CUPCAKE", "POPCORN",
-        "CHOCOLATE", "STRAWBERRY", "PINEAPPLE", "WATERMELON"
-    ],
-
-    christmas: [
-        "SANTA", "REINDEER", "RUDOLPH", "ELF", "ELVES",
-        "SLEIGH", "SNOWMAN", "SNOWBALL", "SNOWFLAKE",
-        "TINSEL", "GARLAND", "WREATH", "STOCKING",
-        "PRESENT", "GIFT", "RIBBON", "BAUBLE", "LIGHTS",
-        "CANDLE", "CHIMNEY", "FROST", "WINTER", "ANGEL",
-        "STAR", "BELLS", "CAROLS", "MISTLETOE", "HOLLY",
-        "PUDDING", "TURKEY", "GINGERBREAD", "NORTHPOLE",
-        "DECEMBER", "FESTIVE", "TOBOGGAN", "SNOWY"
-    ],
-
-    halloween: [
-        "PUMPKIN", "GHOST", "WITCH", "WIZARD", "VAMPIRE",
-        "MONSTER", "ZOMBIE", "SKELETON", "SPIDER", "COBWEB",
-        "BROOM", "CAULDRON", "CANDY", "COSTUME", "MASK",
-        "HAUNTED", "SPOOKY", "CREEPY", "BAT", "RAVEN",
-        "BLACKCAT", "MOONLIGHT", "POTION", "MAGIC",
-        "TRICK", "TREAT", "CANDLE", "MUMMY", "WEREWOLF",
-        "GRAVEYARD", "MIDNIGHT", "HOWL", "SHADOW"
-    ],
-
-    easter: [
-        "EASTER", "BUNNY", "RABBIT", "CHOCOLATE",
-        "EGG", "EGGS", "NEST", "CHICK", "LAMB",
-        "SPRING", "DAFFODIL", "TULIP", "BLOSSOM",
-        "FLOWER", "BASKET", "CARROT", "PASTEL",
-        "JELLYBEAN", "HUNT", "DECORATE", "CROSS",
-        "SUNSHINE", "GARDEN", "DUCKLING", "COTTONTAIL"
-    ],
-
-    animals: [
-        "TIGER", "ZEBRA", "MONKEY", "DOLPHIN", "PENGUIN",
-        "ELEPHANT", "GIRAFFE", "LEOPARD", "CHEETAH",
-        "KANGAROO", "KOALA", "PANDA", "GORILLA",
-        "HAMSTER", "RABBIT", "SQUIRREL", "FOX", "WOLF",
-        "BEAR", "OTTER", "BADGER", "EAGLE", "FALCON",
-        "PARROT", "TURTLE", "OCTOPUS", "SHARK", "WHALE",
-        "SEAHORSE", "CROCODILE", "FLAMINGO", "HEDGEHOG"
-    ],
-
-    nature: [
-        "FOREST", "RIVER", "OCEAN", "MOUNTAIN", "DESERT",
-        "WATERFALL", "VOLCANO", "GLACIER", "MEADOW",
-        "FLOWER", "GARDEN", "SUNSHINE", "RAINFALL",
-        "THUNDER", "LIGHTNING", "RAINBOW", "BREEZE",
-        "CLOUD", "STORM", "SUNSET", "SUNRISE",
-        "LEAF", "BRANCH", "ROOT", "MOSS", "FERN",
-        "JUNGLE", "ISLAND", "CANYON", "VALLEY"
-    ],
-
-    sport: [
-        "FOOTBALL", "TENNIS", "CRICKET", "RUGBY",
-        "HOCKEY", "GOLF", "BOXING", "CYCLING",
-        "SWIMMING", "RUNNING", "BASKETBALL",
-        "VOLLEYBALL", "BADMINTON", "SKATING",
-        "SURFING", "KARATE", "JUDO", "ARCHERY",
-        "ATHLETE", "GOALKEEPER", "REFEREE",
-        "STADIUM", "MEDAL", "TROPHY", "CHAMPION",
-        "RACKET", "WHISTLE", "TEAM", "COACH"
-    ],
-
-    gaming: [
-        "GAMING", "PLAYER", "CONSOLE", "KEYBOARD",
-        "MOUSE", "CONTROLLER", "ARCADE", "LEVEL",
-        "MISSION", "QUEST", "POWERS", "SCORE",
-        "VICTORY", "GAMERTAG", "PIXEL", "SERVER",
-        "ONLINE", "RACING", "PUZZLE", "SANDBOX",
-        "FORTNITE", "MINECRAFT", "ROCKET", "KART",
-        "ADVENTURE", "TREASURE", "DUNGEON",
-        "BOSS", "COINS", "SKIN"
-    ],
-
-    music: [
-        "GUITAR", "PIANO", "DRUMS", "MUSIC", "SINGER",
-        "MELODY", "RHYTHM", "CHORUS", "LYRICS",
-        "CONCERT", "FESTIVAL", "ALBUM", "RECORD",
-        "VINYL", "HEADPHONES", "SPEAKER", "MICROPHONE",
-        "KEYBOARD", "TRUMPET", "VIOLIN", "CELLO",
-        "FLUTE", "SAXOPHONE", "BASS", "DJ",
-        "DANCE", "POP", "JAZZ", "ROCK", "CLASSICAL"
-    ],
-
-    science: [
-        "PLANET", "GALAXY", "COMET", "ROCKET", "STAR",
-        "ATOM", "ENERGY", "GRAVITY", "MOLECULE",
-        "ELECTRON", "NEUTRON", "PROTON", "MAGNET",
-        "SCIENCE", "BIOLOGY", "CHEMISTRY", "PHYSICS",
-        "TELESCOPE", "MICROSCOPE", "LABORATORY",
-        "EXPERIMENT", "ELEMENT", "OXYGEN", "CARBON",
-        "HYDROGEN", "EVOLUTION", "CELL", "ORBIT",
-        "SATELLITE", "ASTRONAUT"
-    ],
-
-    geography: [
-        "CONTINENT", "COUNTRY", "CAPITAL", "BORDER",
-        "ISLAND", "PENINSULA", "MOUNTAIN", "VALLEY",
-        "RIVER", "OCEAN", "DESERT", "FOREST",
-        "VOLCANO", "GLACIER", "EQUATOR", "HEMISPHERE",
-        "LATITUDE", "LONGITUDE", "MAP", "ATLAS",
-        "COMPASS", "NORTH", "SOUTH", "EAST", "WEST",
-        "COAST", "HARBOR", "CANYON", "WATERFALL"
-    ]
-};
-
-// Mixed category combines all the other categories
-wordBanks.mixed = [
-    ...new Set(Object.values(wordBanks).flat())
-];
-
-// DIFFICULTY SETTINGS
-const modes = {
-    easy: {
-        size: 8,
-        wordCount: 5,
-        directions: [[0, 1], [1, 0]]
-    },
-    medium: {
-        size: 10,
-        wordCount: 6,
-        directions: [[0, 1], [1, 0], [1, 1], [-1, 1]]
-    },
-    hard: {
-        size: 12,
-        wordCount: 8,
-        directions: [
-            [0, 1], [0, -1], [1, 0], [-1, 0],
-            [1, 1], [-1, -1], [1, -1], [-1, 1]
-        ]
-    }
-};
-
-let grid = [];
-let placedWords = [];
-let foundWords = [];
-let selectedCells = [];
-
-let gameStarted = false;
-let timerInterval = null;
-let seconds = 0;
-
-let selecting = false;
-let selectionStart = null;
-
-// SHUFFLE
-function shuffle(array) {
-    return [...array].sort(() => Math.random() - 0.5);
+:root {
+    --bg: #6e1423;
+    --ink: #f7e9e4;
+    --panel: #85212f;
+    --red: #e63946;
+    --muted: #e1bfc0;
+    --border: rgba(247, 233, 228, 0.16);
+    --cell: #f7e9e4;
+    --cell-text: #6e1423;
 }
 
-// TIMER
-function formatTime(time) {
-    const minutes = Math.floor(time / 60);
-    const secs = time % 60;
-
-    return `${String(minutes).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
 }
 
-function startTimer() {
-    if (timerInterval) return;
-
-    timerInterval = setInterval(() => {
-        seconds++;
-        timerDisplay.textContent = formatTime(seconds);
-    }, 1000);
+body {
+    position: relative;
+    isolation: isolate;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+    transition: background 0.35s ease;
 }
 
-function stopTimer() {
-    clearInterval(timerInterval);
-    timerInterval = null;
+/* Decorative background symbols */
+
+body::before,
+body::after {
+    position: fixed;
+    z-index: -1;
+    pointer-events: none;
+    user-select: none;
+    opacity: 0.12;
+    font-size: clamp(130px, 23vw, 260px);
+    line-height: 1;
 }
 
-function resetTimer() {
-    stopTimer();
-    seconds = 0;
-    timerDisplay.textContent = "00:00";
+body::before {
+    content: "✦";
+    top: 12%;
+    right: 5%;
 }
 
-// PERSONAL BEST
-function getBestTime() {
-    return Number(
-        localStorage.getItem(
-            `scattohq-best-${category.value}-${difficulty.value}`
-        )
-    ) || null;
+body::after {
+    content: "✧";
+    bottom: 8%;
+    left: 4%;
 }
 
-function updateBestDisplay() {
-    const best = getBestTime();
+/* CATEGORY BACKGROUNDS */
 
-    bestDisplay.textContent = best
-        ? formatTime(best)
-        : "--:--";
+body[data-theme="mixed"] {
+    background:
+        radial-gradient(ellipse at 85% 15%, #a32b40 0%, transparent 38%),
+        radial-gradient(ellipse at 10% 85%, #4b1020 0%, transparent 45%),
+        #6e1423;
 }
 
-function saveBestTime() {
-    const best = getBestTime();
-
-    if (!best || seconds < best) {
-        localStorage.setItem(
-            `scattohq-best-${category.value}-${difficulty.value}`,
-            seconds
-        );
-
-        updateBestDisplay();
-    }
+body[data-theme="countries"] {
+    background:
+        radial-gradient(ellipse at 80% 20%, #287b8c 0%, transparent 38%),
+        radial-gradient(ellipse at 10% 85%, #174c60 0%, transparent 45%),
+        #123344;
 }
 
-// CREATE GRID
-function createGrid() {
-    const mode = modes[difficulty.value];
+body[data-theme="countries"]::before { content: "🌍"; }
+body[data-theme="countries"]::after { content: "✈️"; }
 
-    gameStarted = false;
-    selecting = false;
-    selectionStart = null;
-
-    resetTimer();
-
-    startBtn.textContent = "Start";
-    startBtn.disabled = false;
-
-    grid = Array.from(
-        { length: mode.size },
-        () => Array(mode.size).fill("")
-    );
-
-    placedWords = [];
-    foundWords = [];
-    selectedCells = [];
-
-    const selectedBank = wordBanks[category.value];
-
-    const availableWords = shuffle(
-        selectedBank.filter(word =>
-            word.length >= 3 && word.length <= mode.size
-        )
-    );
-
-    for (const word of availableWords) {
-        if (placedWords.length >= mode.wordCount) break;
-
-        if (placeWord(word, mode)) {
-            placedWords.push(word);
-        }
-    }
-
-    fillEmptyCells();
-    renderGrid();
-    renderWords();
-    updateProgress();
-    updateBestDisplay();
-
-    messageDisplay.textContent = "Press Start when you're ready!";
+body[data-theme="food"] {
+    background:
+        radial-gradient(ellipse at 80% 20%, #b76c32 0%, transparent 38%),
+        radial-gradient(ellipse at 10% 85%, #743c24 0%, transparent 45%),
+        #51291e;
 }
 
-// PLACE WORD
-function placeWord(word, mode) {
-    const size = mode.size;
+body[data-theme="food"]::before { content: "🍊"; }
+body[data-theme="food"]::after { content: "🍓"; }
 
-    for (let attempt = 0; attempt < 1000; attempt++) {
-        const [rowDirection, colDirection] =
-            mode.directions[
-                Math.floor(Math.random() * mode.directions.length)
-            ];
-
-        const row = Math.floor(Math.random() * size);
-        const col = Math.floor(Math.random() * size);
-
-        const endRow = row + rowDirection * (word.length - 1);
-        const endCol = col + colDirection * (word.length - 1);
-
-        if (
-            endRow < 0 || endRow >= size ||
-            endCol < 0 || endCol >= size
-        ) continue;
-
-        let canPlace = true;
-
-        for (let i = 0; i < word.length; i++) {
-            const r = row + rowDirection * i;
-            const c = col + colDirection * i;
-
-            if (grid[r][c] !== "" && grid[r][c] !== word[i]) {
-                canPlace = false;
-                break;
-            }
-        }
-
-        if (!canPlace) continue;
-
-        for (let i = 0; i < word.length; i++) {
-            const r = row + rowDirection * i;
-            const c = col + colDirection * i;
-
-            grid[r][c] = word[i];
-        }
-
-        return true;
-    }
-
-    return false;
+body[data-theme="christmas"] {
+    background:
+        radial-gradient(ellipse at 80% 15%, #277b59 0%, transparent 38%),
+        radial-gradient(ellipse at 10% 85%, #a52b3a 0%, transparent 45%),
+        #153b32;
 }
 
-// FILL EMPTY CELLS
-function fillEmptyCells() {
-    const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+body[data-theme="christmas"]::before { content: "❄️"; }
+body[data-theme="christmas"]::after { content: "🎄"; }
 
-    for (let row = 0; row < grid.length; row++) {
-        for (let col = 0; col < grid.length; col++) {
-            if (!grid[row][col]) {
-                grid[row][col] =
-                    letters[Math.floor(Math.random() * letters.length)];
-            }
-        }
-    }
+body[data-theme="halloween"] {
+    background:
+        radial-gradient(ellipse at 80% 20%, #7435a5 0%, transparent 38%),
+        radial-gradient(ellipse at 10% 85%, #b45b20 0%, transparent 45%),
+        #241532;
 }
 
-// ASSIST COLOURS
-function getLetterColor(letter) {
-    const colors = [
-        "#ff4d6d", "#00a6fb", "#7b2cbf", "#008000",
-        "#ff8800", "#0096c7", "#c9184a", "#6a994e",
-        "#7209b7", "#f72585", "#4361ee", "#2a9d8f",
-        "#e76f51", "#3a86ff", "#8338ec", "#fb5607",
-        "#588157", "#bc6c25", "#d00000", "#0077b6",
-        "#9d4edd", "#386641", "#e85d04", "#5a189a",
-        "#023e8a", "#9c6644"
-    ];
+body[data-theme="halloween"]::before { content: "🎃"; }
+body[data-theme="halloween"]::after { content: "🦇"; }
 
-    return colors[letter.charCodeAt(0) - 65];
+body[data-theme="easter"] {
+    background:
+        radial-gradient(ellipse at 80% 20%, #a879b8 0%, transparent 38%),
+        radial-gradient(ellipse at 10% 85%, #679e75 0%, transparent 45%),
+        #44334e;
 }
 
-// RENDER GRID
-function renderGrid() {
-    gridElement.innerHTML = "";
+body[data-theme="easter"]::before { content: "🌸"; }
+body[data-theme="easter"]::after { content: "🐰"; }
 
-    const assistOn =
-        assistToggle.getAttribute("aria-pressed") === "true";
-
-    gridElement.classList.toggle("assist-mode", assistOn);
-
-    const size = grid.length;
-    gridElement.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
-
-    for (let row = 0; row < size; row++) {
-        for (let col = 0; col < size; col++) {
-            const cell = document.createElement("div");
-
-            cell.className = "cell";
-            cell.textContent = grid[row][col];
-
-            cell.dataset.row = row;
-            cell.dataset.col = col;
-
-            if (assistOn) {
-                cell.style.setProperty(
-                    "--letter-color",
-                    getLetterColor(grid[row][col])
-                );
-            }
-
-            if (isCellFound(row, col)) {
-                cell.classList.add("found");
-            }
-
-            gridElement.appendChild(cell);
-        }
-    }
+body[data-theme="animals"] {
+    background:
+        radial-gradient(ellipse at 80% 20%, #668b50 0%, transparent 38%),
+        radial-gradient(ellipse at 10% 85%, #345a3c 0%, transparent 45%),
+        #203b2b;
 }
 
-// CHECK FOUND CELLS
-function isCellFound(row, col) {
-    return foundWords.some(word =>
-        word.cells.some(cell =>
-            cell.row === row && cell.col === col
-        )
-    );
+body[data-theme="animals"]::before { content: "🦋"; }
+body[data-theme="animals"]::after { content: "🐾"; }
+
+body[data-theme="nature"] {
+    background:
+        radial-gradient(ellipse at 80% 20%, #398b71 0%, transparent 38%),
+        radial-gradient(ellipse at 10% 85%, #245c48 0%, transparent 45%),
+        #193b32;
 }
 
-// RENDER WORD LIST
-function renderWords() {
-    wordListElement.innerHTML = "";
+body[data-theme="nature"]::before { content: "🌿"; }
+body[data-theme="nature"]::after { content: "🌼"; }
 
-    placedWords.forEach(word => {
-        const item = document.createElement("span");
-
-        item.textContent = word;
-
-        if (foundWords.some(found => found.word === word)) {
-            item.classList.add("found");
-        }
-
-        wordListElement.appendChild(item);
-    });
+body[data-theme="sport"] {
+    background:
+        radial-gradient(ellipse at 80% 20%, #3976ae 0%, transparent 38%),
+        radial-gradient(ellipse at 10% 85%, #244a80 0%, transparent 45%),
+        #182d4b;
 }
 
-// PROGRESS
-function updateProgress() {
-    progressDisplay.textContent =
-        `${foundWords.length} of ${placedWords.length} words found`;
+body[data-theme="sport"]::before { content: "⚽"; }
+body[data-theme="sport"]::after { content: "🏆"; }
 
-    counterDisplay.textContent =
-        `${foundWords.length} / ${placedWords.length}`;
+body[data-theme="gaming"] {
+    background:
+        radial-gradient(ellipse at 80% 20%, #7546a8 0%, transparent 38%),
+        radial-gradient(ellipse at 10% 85%, #354b9c 0%, transparent 45%),
+        #201d43;
 }
 
-// FIND CELL
-function getCellFromPoint(x, y) {
-    const element = document.elementFromPoint(x, y);
+body[data-theme="gaming"]::before { content: "🎮"; }
+body[data-theme="gaming"]::after { content: "👾"; }
 
-    if (!element || !element.classList.contains("cell")) {
-        return null;
-    }
-
-    return {
-        row: Number(element.dataset.row),
-        col: Number(element.dataset.col)
-    };
+body[data-theme="music"] {
+    background:
+        radial-gradient(ellipse at 80% 20%, #a34875 0%, transparent 38%),
+        radial-gradient(ellipse at 10% 85%, #563a9c 0%, transparent 45%),
+        #35213e;
 }
 
-// GET STRAIGHT LINE
-function getLineCells(start, end) {
-    const rowDifference = end.row - start.row;
-    const colDifference = end.col - start.col;
+body[data-theme="music"]::before { content: "🎵"; }
+body[data-theme="music"]::after { content: "🎧"; }
 
-    const steps = Math.max(
-        Math.abs(rowDifference),
-        Math.abs(colDifference)
-    );
-
-    if (steps === 0) return [start];
-
-    if (
-        rowDifference !== 0 &&
-        colDifference !== 0 &&
-        Math.abs(rowDifference) !== Math.abs(colDifference)
-    ) return [];
-
-    const rowStep = Math.sign(rowDifference);
-    const colStep = Math.sign(colDifference);
-
-    const cells = [];
-
-    for (let i = 0; i <= steps; i++) {
-        cells.push({
-            row: start.row + rowStep * i,
-            col: start.col + colStep * i
-        });
-    }
-
-    return cells;
+body[data-theme="science"] {
+    background:
+        radial-gradient(ellipse at 80% 20%, #277e9c 0%, transparent 38%),
+        radial-gradient(ellipse at 10% 85%, #354d91 0%, transparent 45%),
+        #172d4b;
 }
 
-// SELECT CELLS
-function selectCells(cells) {
-    selectedCells = cells;
+body[data-theme="science"]::before { content: "🧪"; }
+body[data-theme="science"]::after { content: "⚛️"; }
 
-    gridElement.querySelectorAll(".cell").forEach(cell => {
-        cell.classList.remove("selected");
-    });
-
-    cells.forEach(position => {
-        const cell = gridElement.querySelector(
-            `[data-row="${position.row}"][data-col="${position.col}"]`
-        );
-
-        if (cell && !cell.classList.contains("found")) {
-            cell.classList.add("selected");
-        }
-    });
+body[data-theme="geography"] {
+    background:
+        radial-gradient(ellipse at 80% 20%, #9a8043 0%, transparent 38%),
+        radial-gradient(ellipse at 10% 85%, #456b65 0%, transparent 45%),
+        #263c3b;
 }
 
-// CLEAR SELECTION
-function clearSelection() {
-    selectedCells = [];
+body[data-theme="geography"]::before { content: "🧭"; }
+body[data-theme="geography"]::after { content: "🌎"; }
 
-    gridElement.querySelectorAll(".cell").forEach(cell => {
-        cell.classList.remove("selected");
-    });
+/* HEADER */
+
+header {
+    height: 72px;
+    padding: 0 7%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
 }
 
-// CHECK WORD
-function finishSelection() {
-    if (!selecting) return;
+.logo {
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
 
-    selecting = false;
+.logo span,
+h1 span {
+    color: #ff8790;
+}
 
-    if (!selectedCells.length) {
-        clearSelection();
-        return;
+.back-link {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13px;
+}
+
+main {
+    max-width: 850px;
+    margin: 65px auto;
+    padding: 0 20px;
+}
+
+/* INTRO */
+
+.intro {
+    margin-bottom: 32px;
+}
+
+.eyebrow {
+    color: #ff9ca2;
+    font-size: 11px;
+    letter-spacing: 2.5px;
+    margin-bottom: 13px;
+    font-weight: 700;
+}
+
+h1 {
+    font-size: clamp(40px, 7vw, 62px);
+    letter-spacing: -3px;
+    margin-bottom: 9px;
+}
+
+.intro > p:last-child {
+    color: var(--muted);
+    font-size: 15px;
+}
+
+/* GAME PANEL */
+
+.game {
+    background: var(--panel);
+    padding: 25px;
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    box-shadow: 0 15px 45px rgba(0,0,0,0.12);
+}
+
+/* TOOLBAR */
+
+.toolbar {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 30px;
+}
+
+.toolbar > div {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.toolbar label {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    font-weight: 700;
+}
+
+select,
+button {
+    font: inherit;
+    border-radius: 8px;
+    padding: 11px 14px;
+}
+
+select {
+    background: var(--bg);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    cursor: pointer;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+    font-weight: 700;
+    transition: transform 0.15s, background 0.15s;
+}
+
+button:hover {
+    transform: translateY(-2px);
+}
+
+.assist-button {
+    background: #fff;
+    color: #6e1423;
+    border: 1px solid rgba(255,255,255,0.35);
+    box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+}
+
+.assist-button:hover {
+    background: #ffe8eb;
+}
+
+.assist-button.active {
+    background: #ffb5dc;
+    color: #57152f;
+    box-shadow: 0 0 0 3px rgba(255,181,220,0.2);
+}
+
+.new-button {
+    background: var(--red);
+    color: white;
+    margin-left: auto;
+}
+
+/* GAME INFO */
+
+.game-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.game-info h2 {
+    font-size: 20px;
+    margin-bottom: 5px;
+}
+
+.game-info p {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.game-stats {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.stat {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.stat span {
+    color: var(--muted);
+    font-size: 9px;
+    letter-spacing: 1px;
+    font-weight: 700;
+}
+
+.stat strong {
+    font-size: 17px;
+    font-variant-numeric: tabular-nums;
+}
+
+.counter {
+    color: #ffb1b6;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+/* WORDSEARCH GRID */
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(var(--grid-size, 10), minmax(0, 1fr));
+    gap: 5px;
+    max-width: 540px;
+    margin: auto;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+.cell {
+    aspect-ratio: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: var(--cell);
+    color: var(--cell-text);
+    border-radius: 6px;
+    font-size: clamp(11px, 2.5vw, 19px);
+    font-weight: 750;
+    cursor: crosshair;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    transition: background 0.12s, color 0.12s;
+}
+
+.cell.selected {
+    background: #ff8790;
+    color: #57101d !important;
+}
+
+.cell.found {
+    background: #b7e4c7;
+    color: #185c36 !important;
+}
+
+/* ASSIST MODE */
+
+.grid.assist-mode {
+    padding: 10px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.08);
+}
+
+.grid.assist-mode .cell:not(.selected):not(.found) {
+    background: #fff;
+    color: var(--letter-color);
+    -webkit-text-stroke: 0;
+    paint-order: fill;
+    border: 1px solid rgba(0,0,0,0.12);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.12);
+    border-radius: 7px;
+}
+
+.grid.assist-mode .cell.selected {
+    background: #ff8790;
+    color: #57101d !important;
+    -webkit-text-stroke: 0;
+    box-shadow: 0 0 0 2px #fff;
+}
+
+.grid.assist-mode .cell.found {
+    background: #b7e4c7;
+    color: #185c36 !important;
+    -webkit-text-stroke: 0;
+}
+
+/* WORD LIST */
+
+.words-section {
+    margin-top: 30px;
+    border-top: 1px solid var(--border);
+    padding-top: 22px;
+}
+
+.words-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.words-heading h3 {
+    font-size: 16px;
+}
+
+.words-heading span {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.word-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.word {
+    background: rgba(247, 233, 228, 0.12);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    padding: 9px 13px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.word.completed {
+    text-decoration: line-through;
+    color: #b7e4c7;
+    background: rgba(183, 228, 199, 0.12);
+}
+
+/* MESSAGE */
+
+#message {
+    min-height: 22px;
+    margin-top: 22px;
+    color: #b7e4c7;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+/* FOOTER */
+
+footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 35px;
+    padding: 20px 0;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+/* MOBILE */
+
+@media (max-width: 550px) {
+    main {
+        margin: 38px auto;
     }
 
-    const selectedWord = selectedCells
-        .map(cell => grid[cell.row][cell.col])
-        .join("");
-
-    const reversedWord = selectedWord.split("").reverse().join("");
-
-    const matchedWord = placedWords.find(word =>
-        word === selectedWord || word === reversedWord
-    );
-
-    if (
-        matchedWord &&
-        !foundWords.some(found => found.word === matchedWord)
-    ) {
-        foundWords.push({
-            word: matchedWord,
-            cells: [...selectedCells]
-        });
-
-        renderGrid();
-        renderWords();
-        updateProgress();
-
-        messageDisplay.textContent = `Found ${matchedWord}!`;
-
-        if (foundWords.length === placedWords.length) {
-            gameStarted = false;
-            stopTimer();
-            saveBestTime();
-
-            startBtn.textContent = "Completed!";
-            startBtn.disabled = true;
-
-            messageDisplay.textContent =
-                `Puzzle completed in ${formatTime(seconds)}!`;
-        }
+    header {
+        padding: 0 20px;
     }
 
-    clearSelection();
+    .game {
+        padding: 15px 11px;
+    }
+
+    .toolbar {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .toolbar select,
+    .toolbar button {
+        width: 100%;
+    }
+
+    .new-button {
+        margin-left: 0;
+    }
+
+    .grid {
+        gap: 3px;
+    }
+
+    .cell {
+        border-radius: 4px;
+        font-size: clamp(10px, 3.2vw, 17px);
+    }
+
+    .words-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .game-stats {
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .stat strong {
+        font-size: 14px;
+    }
+
+    .counter {
+        font-size: 12px;
+    }
 }
 
-// START / STOP
-startBtn.addEventListener("click", () => {
-    if (foundWords.length === placedWords.length) return;
-
-    if (!gameStarted) {
-        gameStarted = true;
-        startTimer();
-
-        startBtn.textContent = "Stop";
-        messageDisplay.textContent = "Good luck!";
-    } else {
-        gameStarted = false;
-        stopTimer();
-
-        startBtn.textContent = "Start";
-        messageDisplay.textContent = "Game paused.";
-
-        selecting = false;
-        selectionStart = null;
-        clearSelection();
-    }
-});
-
-// POINTER SELECTION
-gridElement.addEventListener("pointerdown", event => {
-    if (!gameStarted) return;
-
-    const cell = getCellFromPoint(event.clientX, event.clientY);
-    if (!cell) return;
-
-    selecting = true;
-    selectionStart = cell;
-
-    selectCells([cell]);
-});
-
-document.addEventListener("pointermove", event => {
-    if (!gameStarted || !selecting || !selectionStart) return;
-
-    const cell = getCellFromPoint(event.clientX, event.clientY);
-    if (!cell) return;
-
-    const cells = getLineCells(selectionStart, cell);
-
-    if (cells.length) {
-        selectCells(cells);
-    }
-});
-
-document.addEventListener("pointerup", () => {
-    if (gameStarted) finishSelection();
-});
-
-document.addEventListener("pointercancel", () => {
-    selecting = false;
-    selectionStart = null;
-    clearSelection();
-});
-
-// NEW PUZZLE
-newPuzzleBtn.addEventListener("click", createGrid);
-
-// CHANGE DIFFICULTY
-difficulty.addEventListener("change", createGrid);
-
-// CHANGE CATEGORY
-category.addEventListener("change", createGrid);
-
-// ASSIST TOGGLE
-assistToggle.addEventListener("click", () => {
-    const isOn =
-        assistToggle.getAttribute("aria-pressed") === "true";
-
-    assistToggle.setAttribute("aria-pressed", String(!isOn));
-
-    assistToggle.textContent = !isOn
-        ? "✦ Assist: On"
-        : "✦ Assist: Off";
-
-    renderGrid();
-});
-
-// LOAD FIRST PUZZLE
-createGrid();
-
-// Update the page background when the category changes
-function updateCategoryBackground() {
-    document.body.dataset.theme = category.value;
-}
-
-category.addEventListener("change", updateCategoryBackground);
-
-updateCategoryBackground();
